@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surprise</title>
+
+<!-- ================= MONETAG PLACEHOLDER 1: HEAD CODE ================= -->
+<!-- Paste your Monetag <meta> verification OR SmartLink script HERE when you get it -->
+<!-- Example: <script src="https://..."></script> -->
+<!-- ================================================================ -->
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:linear-gradient(135deg,#ff006e,#8338ec,#3a86ff);min-height:100vh;color:#fff;display:flex;justify-content:center;padding:20px;overflow-x:hidden}
+.card{background:#fff;color:#222;width:100%;max-width:480px;border-radius:20px;padding:25px;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.3);position:relative;z-index:2}
+h1{text-align:center;font-size:28px;margin-bottom:5px}
+p.sub{text-align:center;color:#666;margin-bottom:20px}
+label{font-weight:bold;display:block;margin:15px 0 5px}
+input,textarea{width:100%;padding:13px;border:2px solid #eee;border-radius:12px;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:#8338ec}
+textarea{min-height:110px;resize:vertical}
+button{width:100%;padding:15px;border:none;border-radius:12px;background:linear-gradient(90deg,#ff006e,#8338ec);color:#fff;font-size:18px;font-weight:bold;cursor:pointer;margin-top:20px}
+.linkBox{display:none;background:#f4f4ff;padding:15px;border-radius:12px;margin-top:20px;word-break:break-all}
+.small{text-align:center;font-size:13px;color:#888;margin-top:15px}
+#surprisePage{display:none;text-align:center}
+.big{font-size:34px;line-height:1.2;margin:20px 0}
+.msg{font-size:20px;line-height:1.6;background:#fff7ed;padding:20px;border-radius:15px;margin:20px 0;color:#333;white-space:pre-wrap}
+.from{margin-top:25px;font-size:18px;color:#555}
+.from b{color:#ff006e;font-size:22px}
+.ad{background:#f1f1f1;color:#888;padding:12px;border-radius:10px;font-size:13px;margin:20px 0}
+.confetti{font-size:40px}
+.musicBtn{background:linear-gradient(90deg,#06d6a0,#3a86ff)!important}
+.confetti-piece{position:fixed;top:-20px;z-index:1;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1: CREATE -->
+<div class="card" id="createPage">
+  <h1>🎁 🎁Make a Surprise🎁🎁</h1>
+  <p class="sub">Make someone smile this New Year</p>
+  <label>Your Name (Sender)</label>
+  <input id="sender" placeholder="e.g. Alex">
+  <label>Receiver Name</label>
+  <input id="receiver" placeholder="e.g. Maria">
+  <label>Your Message</label>
+  <textarea id="message" placeholder="Write from your heart... Happy New Year! I wish you..."></textarea>
+  <button onclick="createLink()">✨ Create Surprise Link ✨</button>
+  <div class="linkBox" id="linkBox">
+    <b>Your link is ready! Copy and send on WhatsApp:</b><br><br>
+    <span id="linkText"></span><br><br>
+    <button onclick="copyLink()">Copy Link</button>
+    <button onclick="shareWhatsApp()" style="background:#25D366">Share on WhatsApp</button>
+  </div>
+
+  <!-- ================= MONETAG PLACEHOLDER 2: BANNER ON CREATE PAGE ================= -->
+  <!-- Paste your Monetag Banner / Native Banner code HERE -->
+  <div class="ad">✨ Ad Space - Your Ad Here ✨</div>
+  <!-- =========================================================================== -->
+
+  <p class="small">Free • No login • No app needed</p>
+</div>
+
+<!-- PAGE 2: VIEW SURPRISE -->
+<div class="card" id="surprisePage">
+  <div class="confetti">🎉 🎊 ✨ 🎉 🎊</div>
+  <div class="big">Happy New Year<br><span id="viewReceiver" style="color:#ff006e"></span>! 🎉</div>
+
+  <button class="musicBtn" id="musicBtn" onclick="toggleMusic()">🎵 Tap to Play Music 🎵</button>
+  <p id="musicStatus" style="font-size:13px;color:#888;margin-top:8px">Tap to play celebration music</p>
+
+  <div class="msg" id="viewMessage"></div>
+  <div class="from">From: <br><b id="viewSender"></b></div>
+
+  <!-- ================= MONETAG PLACEHOLDER 3: BANNER ON SURPRISE PAGE ================= -->
+  <!-- This is the MOST IMPORTANT ad - everyone who opens a surprise sees it -->
+  <!-- Paste your Monetag Banner / Native Banner code HERE -->
+  <div class="ad">✨ Ad Space - Your Ad Here ✨</div>
+  <!-- =========================================================================== -->
+
+  <button onclick="makeYours()">💌 Make Yours For Someone</button>
+  <p class="small">Made with love on Surprise Me</p>
+</div>
+
+<!-- MUSIC: Free celebration tune -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/10/25/audio_1e3a1a0b1d.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ================= MONETAG PLACEHOLDER 4: POPUNDER / PUSH ================= -->
+<!-- If Monetag gives you Popunder or Push code, paste it HERE, just before </body> -->
+<!-- ======================================================================== -->
+
+<script>
+// CONFETTI
+const colors = ['#ff006e','#ffbe0b','#fb5607','#8338ec','#3a86ff','#06d6a0','#ffffff','#ffd60a'];
+const emojis = ['🎉','🎊','✨','💖','⭐','🎈','💛','💜'];
+function startConfetti(){
+  for(let i=0;i<70;i++){
+    const el = document.createElement('div');
+    el.className='confetti-piece';
+    const isEmoji = Math.random() > 0.6;
+    if(isEmoji){
+      el.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.fontSize = (14+Math.random()*18)+'px';
+    } else {
+      el.style.width = (6+Math.random()*8)+'px';
+      el.style.height = (10+Math.random()*10)+'px';
+      el.style.background = colors[Math.floor(Math.random()*colors.length)];
+      el.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+    }
+    el.style.left = Math.random()*100+'vw';
+    el.style.animationDuration = (2.5+Math.random()*3.5)+'s';
+    el.style.animationDelay = (Math.random()*3)+'s';
+    el.style.opacity = 0.9;
+    document.body.appendChild(el);
+  }
+}
+
+// MUSIC
+let isPlaying = false;
+function toggleMusic(){
+  const audio = document.getElementById('bgMusic');
+  const btn = document.getElementById('musicBtn');
+  const status = document.getElementById('musicStatus');
+  if(!isPlaying){
+    audio.play().then(()=>{
+      isPlaying = true;
+      btn.innerText = '⏸️ Pause Music';
+      status.innerText = 'Now playing 🎶';
+    }).catch(()=>{
+      playHappyTune();
+      isPlaying = true;
+      btn.innerText = '⏸️ Pause Music';
+      status.innerText = 'Now playing 🎶';
+    });
+  } else {
+    audio.pause();
+    isPlaying = false;
+    btn.innerText = '🎵 Tap to Play Music 🎵';
+    status.innerText = 'Tap to play celebration music';
+  }
+}
+let audioCtx = null;
+function playHappyTune(){
+  if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [523,659,784,1046,784,659,523,659,784,1046];
+  notes.forEach((freq,i)=>{
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime + i*0.25);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i*0.25 + 0.3);
+    osc.start(audioCtx.currentTime + i*0.25);
+    osc.stop(audioCtx.currentTime + i*0.25 + 0.3);
+  });
+}
+
+function getParams(){
+  const p = new URLSearchParams(window.location.search);
+  return {s:p.get('s'), r:p.get('r'), m:p.get('m')};
+}
+function createLink(){
+  const s=document.getElementById('sender').value.trim();
+  const r=document.getElementById('receiver').value.trim();
+  const m=document.getElementById('message').value.trim();
+  if(!s||!r||!m){alert('Please fill all 3 fields');return;}
+  const base = window.location.href.split('?')[0];
+  const link = base + '?s='+encodeURIComponent(s)+'&r='+encodeURIComponent(r)+'&m='+encodeURIComponent(m);
+  document.getElementById('linkText').innerText = link;
+  document.getElementById('linkBox').style.display='block';
+  window._lastLink = link;
+}
+function copyLink(){
+  navigator.clipboard.writeText(window._lastLink);
+  alert('Link copied! Send it now');
+}
+function shareWhatsApp(){
+  const text = "I have a surprise for you 🎁 Open it: " + window._lastLink;
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+function makeYours(){
+  window.location.href = window.location.href.split('?')[0];
+}
+
+const data = getParams();
+if(data.s && data.r && data.m){
+  document.getElementById('createPage').style.display='none';
+  document.getElementById('surprisePage').style.display='block';
+  document.getElementById('viewSender').innerText = data.s;
+  document.getElementById('viewReceiver').innerText = data.r;
+  document.getElementById('viewMessage').innerText = data.m;
+  document.title = "Surprise for " + data.r + " 🎁";
+  startConfetti();
+  setInterval(()=>{
+    document.querySelectorAll('.confetti-piece').forEach(e=>e.remove());
+    startConfetti();
+  }, 6000);
+  const audio = document.getElementById('bgMusic');
+  audio.play().then(()=>{isPlaying=true;document.getElementById('musicBtn').innerText='⏸️ Pause Music';document.getElementById('musicStatus').innerText='Now playing 🎶';}).catch(()=>{});
+}
+</script>
+</body>
+</html>
